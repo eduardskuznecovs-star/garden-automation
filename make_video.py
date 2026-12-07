@@ -22,17 +22,29 @@ script = read_file("script.txt")
 print("VIDEO TITLE:", title)
 print("VOICE SCRIPT:", script)
 
+
 # Extract the main topic from the title
 title_lower = title.lower()
 
-if "томат" in title_lower:
-    search_term = "tomato plants gardening"
+if "подвяз" in title_lower:
+    search_term = "tying tomato plants to stakes"
+elif "желте" in title_lower:
+    search_term = "yellow tomato leaves plant"
+elif "цвет" in title_lower or "опада" in title_lower:
+    search_term = "tomato flowers blossom close up"
+elif "треска" in title_lower:
+    search_term = "cracked ripe tomatoes"
+elif "ошиб" in title_lower:
+    search_term = "tomato gardening mistakes plant care"
 elif "огур" in title_lower:
-    search_term = "cucumber plants gardening"
+    if "горьк" in title_lower:
+        search_term = "fresh cucumbers growing on vine"
+    else:
+        search_term = "cucumber plants vegetable garden"
 elif "клубник" in title_lower:
-    search_term = "strawberry plants gardening"
+    search_term = "ripe strawberries growing on plants"
 else:
-    search_term = "vegetable garden"
+    search_term = "vegetable gardening different plants"
 
 print("Searching Pixabay for:", search_term)
 
@@ -46,6 +58,7 @@ response = requests.get(
     },
     timeout=30
 )
+
 response.raise_for_status()
 
 videos = response.json().get("hits", [])
