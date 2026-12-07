@@ -133,27 +133,42 @@ audio_path = OUTPUT / "voice.mp3"
 subtitle_path = OUTPUT / "captions.srt"
 final_path = OUTPUT / "Shorts.mp4"
 
+
 async def create_voice():
-    communicate = edge_tts.Communicate(
-        script,
-        voice=VOICE,
-        rate="+5%",
-        boundary="WordBoundary"
-    )
+    for attempt in range(1, 4):
+        try:
+            communicate = edge_tts.Communicate(
+                script,
+                voice=VOICE,
+                rate="+5%",
+                boundary="WordBoundary"
+            )
 
-    boundaries = []
+            boundaries = []
 
-    with open(audio_path, "wb") as audio_file:
-        async for chunk in communicate.stream():
-            if chunk["type"] == "audio":
-                audio_file.write(chunk["data"])
-            elif chunk["type"] == "WordBoundary":
-                boundaries.append({
-                    "text": chunk["text"],
-                    "start": chunk["offset"] / 10000000
-                })
+            with open(audio_path, "wb") as audio_file:
+                async for chunk in communicate.stream():
+                    if chunk["type"] == "audio":
+                        audio_file.write(chunk["data"])
+                    elif chunk["type"] == "WordBoundary":
+                        boundaries.append({
+                            "text": chunk["text"],
+                            "start": chunk["offset"] / 10000000
+                        })
 
-    return boundaries
+            if boundaries and audio_path.stat().st_size > 0:
+                return boundaries
+
+            raise Exception("No audio or voice boundaries received")
+
+        except Exception as e:
+            print(f"Voice attempt {attempt}/3 failed: {e}")
+
+            if attempt == 3:
+                raise
+
+            await asyncio.sleep(10)
+
 
 boundaries = asyncio.run(create_voice())
 
