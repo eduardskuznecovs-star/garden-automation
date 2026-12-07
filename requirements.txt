@@ -1,2 +1,2 @@
-edge-tts
+edge-tts==7.2.3
 requests
