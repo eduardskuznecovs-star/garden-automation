@@ -11,7 +11,7 @@ OUTPUT = Path("output")
 OUTPUT.mkdir(exist_ok=True)
 
 API_KEY = os.environ["PIXABAY_API_KEY"]
-VOICE = "ru-RU-DariyaNeural"
+VOICE = "ru-RU-SvetlanaNeural"
 
 def read_file(name):
     path = OUTPUT / name
