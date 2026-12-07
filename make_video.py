@@ -19,6 +19,8 @@ def read_file(name):
 
 title = read_file("title.txt")
 script = read_file("script.txt")
+print("VIDEO TITLE:", title)
+print("VOICE SCRIPT:", script)
 
 # Extract the main topic from the title
 title_lower = title.lower()
