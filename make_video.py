@@ -368,13 +368,15 @@ for index, (raw_path, clip, tags, video_id) in enumerate(
     raw_path.unlink(missing_ok=True)
 
 
-if not normalized:# Save used video IDs permanently
+# Save used video IDs permanently
 used_video_ids.update(selected_video_ids)
 
 HISTORY_FILE.write_text(
     json.dumps(sorted(used_video_ids), indent=2),
     encoding="utf-8"
 )
+
+if not normalized:
     raise Exception("No usable verified clips")
 
 
