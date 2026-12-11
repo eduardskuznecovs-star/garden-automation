@@ -1,4 +1,4 @@
-
+import json
 import os
 import re
 import asyncio
@@ -228,13 +228,40 @@ def check_video_with_clip(video_path, index):
 
     return sum(scores) / len(scores), scores
 
+# Load previously used Pixabay video IDs
+HISTORY_FILE = OUTPUT / "used_pixabay_videos.json"
 
+if HISTORY_FILE.exists():
+    used_video_ids = set(
+        json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
+    )
+else:
+    used_video_ids = set()
+
+seen_video_ids = set(used_video_ids)
+
+print("Previously used Pixabay videos:", len(used_video_ids))
 # Download and verify candidate videos
 verified_videos = []
 
 print("Checking Pixabay videos with CLIP...")
 
-for index, video in enumerate(videos[:15], 1):
+candidate_count = 0
+
+for video in videos:
+
+    video_id = str(video.get("id", ""))
+
+    if not video_id or video_id in seen_video_ids:
+        continue
+
+    seen_video_ids.add(video_id)
+    candidate_count += 1
+
+    if candidate_count > 15:
+        break
+
+    index = candidate_count
 
     medium = video.get("videos", {}).get("medium")
 
@@ -273,8 +300,8 @@ for index, video in enumerate(videos[:15], 1):
         if score >= 0.20 and matching_frames >= 2:
             print("VIDEO ACCEPTED")
             verified_videos.append(
-                (raw_path, medium, tags)
-            )
+    (raw_path, medium, tags, video_id)
+)
         else:
             print("VIDEO REJECTED")
             raw_path.unlink(missing_ok=True)
@@ -307,7 +334,9 @@ verified_videos.sort(
 # Normalize accepted clips
 normalized = []
 
-for index, (raw_path, clip, tags) in enumerate(
+selected_video_ids = []
+
+for index, (raw_path, clip, tags, video_id) in enumerate(
     verified_videos[:8], 1
 ):
 
@@ -335,10 +364,17 @@ for index, (raw_path, clip, tags) in enumerate(
     )
 
     normalized.append(clean_path)
+    selected_video_ids.append(video_id)
     raw_path.unlink(missing_ok=True)
 
 
-if not normalized:
+if not normalized:# Save used video IDs permanently
+used_video_ids.update(selected_video_ids)
+
+HISTORY_FILE.write_text(
+    json.dumps(sorted(used_video_ids), indent=2),
+    encoding="utf-8"
+)
     raise Exception("No usable verified clips")
 
 
